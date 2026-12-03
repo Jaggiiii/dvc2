@@ -1,0 +1,4 @@
+[core]
+    remote = myremote2
+['remote "myremote2"']
+    url = /home/jaggi/dvc-2-remote/
