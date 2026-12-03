@@ -1,0 +1,36 @@
+stages:
+
+  # Stage 1: clean the raw data and split into train/test
+  preprocess:
+    cmd: python preprocess.py
+    deps:
+      - preprocess.py
+      - data/raw/house.csv          # tracked by dvc add, not by a stage
+    params:
+      - split.test_size
+      - split.seed
+    outs:
+      - data/processed
+
+  # Stage 2: train the model
+  train:
+    cmd: python train.py
+    deps:
+      - train.py
+      - data/processed/train.csv
+    params:
+      - train.n_estimators
+      - train.max_depth
+    outs:
+      - models/model.pkl
+
+  # Stage 3: test the model and record the results
+  evaluate:
+    cmd: python evaluate.py
+    deps:
+      - evaluate.py
+      - models/model.pkl
+      - data/processed/test.csv
+    metrics:
+      - metrics.json:
+          cache: false
